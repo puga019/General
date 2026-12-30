@@ -2,6 +2,7 @@ import { parse, play, targets, groups, current, solve, daily, stars } from './lo
 import { ROOMS } from './levels.js';
 import { CLASSICS } from './classics.js';
 import { CATS, BASKETS, FURNITURE, ITEMS, HELPERS, OFFERS, COIN, dartArt, itemArt, lidArt, catArt, basketBack, basketFront, clockArt, yarnArt, dogArt, birdArt, holeArt, heartArt } from './art.js';
+import { party, stopParty } from './party.js';
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,7 +68,7 @@ const now = () => current(level, state);
 function refund(moves) { for (const m of moves) if (typeof m === 'string') save[m.split(' ')[0]]++; }
 
 function open(at, moves = []) {
-  run++; busy = false; queued = 0; aiming = ''; gained = 0;
+  run++; busy = false; queued = 0; aiming = ''; gained = 0; stopParty();
   if (state && state.status !== 'home') refund(dirs.slice(at === save.at ? moves.length : 0));
   if (at !== 'daily' && !LEVELS.some(l => l.id === at)) at = 'bedroom-1';
   if (at === 'daily') {
@@ -148,7 +149,7 @@ function build() {
 
 function drawCat() {
   const home = state.status === 'home', awake = state.status === 'awake';
-  $('cat').innerHTML = `<g transform="${home ? 'translate(0 -14) scale(.76)' : 'translate(0 5) scale(.9)'}">${catArt(catLook(), awake)}</g>`;
+  $('cat').innerHTML = `<g transform="${home ? 'translate(0 -14) scale(.76)' : 'translate(0 5) scale(.9)'}"><g class="${home ? 'joy' : ''}">${catArt(catLook(), awake)}</g></g>`;
   $('zzz').innerHTML = awake ? '' : '<g class="zzz"><text x="4" y="-16">z</text><text x="18" y="-28">z</text><text x="32" y="-40">z</text></g>';
 }
 
@@ -254,17 +255,19 @@ async function playOut(before, mine) {
 
   angle = state.turn * 90; busy = false;
   drawCat(); place(state); showItems(state.got);
-  if (state.status === 'home') { win(); burst(state.cat, '#ff7a5c', 10); tune([523, 659, 784, 1047], .11); }
+  if (state.status === 'home') { win(); burst(state.cat, '#ff7a5c', 10); tune([523, 659, 784, 1047, 784, 1047, 1319], .1); }
   else if (state.status === 'awake') {
     $('stage').classList.add('shake');
     if (state.woke === 'dog') tune([260, 180, 260, 180], .08, 'square'); else tune([1200, 900, 1200, 900], .07, 'square');
   } else if (thud) tune([110], .08);
   refresh();
+  if (gained) countUp();
   if (queued) { const d = queued; queued = 0; turn(d); }
 }
 
 function win() {
-  const moves = tilts();
+  const moves = tilts(), got = stars(moves, puzzle.best);
+  const roomDone = save.at !== 'daily' && !save.best[save.at] && LEVELS.every(l => l.room !== puzzle.room || l.id === save.at || save.best[l.id]);
   if (save.at === 'daily') {
     if (save.lastDaily !== puzzle.date) {
       save.streak = streak() + 1; save.lastDaily = puzzle.date; save.dailyMoves = moves;
@@ -278,6 +281,17 @@ function win() {
   }
   save.points += gained;
   keep();
+  party({ stars: got, grand: roomDone, tune, words: roomDone ? `${puzzle.room.name} complete!` : ['Home safe!', 'Lovely!', 'Purrfect!'][got - 1] });
+}
+
+// The points tick up in the message and on the shop button.
+function countUp() {
+  const total = save.points, plus = gained;
+  animate(900, t => {
+    const n = Math.round(plus * t);
+    if ($('plus')) $('plus').textContent = n;
+    $('open-shop').lastChild.textContent = total - plus + n;
+  });
 }
 
 // ---- Helpers: darts, clears and hints ----
@@ -373,7 +387,7 @@ function refresh() {
   const { status } = state, home = status === 'home', isDaily = save.at === 'daily';
   $('title').textContent = puzzle.name;
   $('sub').textContent = `${count(tilts())}, best possible ${puzzle.best}` + (isDaily ? `. Streak: ${streak()}` : '');
-  if (home) $('tip').innerHTML = `<span>${starRow(stars(tilts(), puzzle.best))} Asleep in ${count(tilts())}${gained ? `. +${gained} points` : ''}</span>`;
+  if (home) $('tip').innerHTML = `<span>${starRow(stars(tilts(), puzzle.best))} Asleep in ${count(tilts())}${gained ? `. +<span id="plus">${gained}</span> points` : ''}</span>`;
   else $('tip').textContent = status === 'awake' ? (state.woke === 'dog' ? 'The dog got the cat! Take back that tilt and try something else.' : 'The alarm went off! Take back that tilt and try something else.')
     : dogNear() ? 'Careful, the dog is close!'
     : !dirs.length && isDaily ? 'One new puzzle a day, the same for everyone.' : !dirs.length && TIPS[save.at] ? TIPS[save.at] : goal();

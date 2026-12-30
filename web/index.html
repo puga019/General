@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Sleepy cat</title>
-<meta name="claude:search" content="A cosy puzzle game about gravity. Tilt a furnished room left or right so a sleeping cat collects a fish, some milk and a mouse, then settles into its hanging basket, while dodging alarm clocks and a dog that chases it. Holes link opposite sides and a bird can hold the cat up. Points from finished levels buy darts, hints and clears in a shop. Has 114 levels in rooms that keep growing, a daily puzzle with a streak, and a choice of cats and baskets. Night-time illustrated look with a big moon over rooftops.">
+<meta name="claude:search" content="A cosy puzzle game about gravity. Tilt a furnished room left or right so a sleeping cat collects a fish, some milk and a mouse, then settles into its hanging basket, while dodging alarm clocks and a dog that chases it. Holes link opposite sides and a bird can hold the cat up. Points from finished levels buy darts, hints and clears in a shop. Has 114 levels in rooms that keep growing, a daily puzzle with a streak, and a choice of cats and baskets. Finishing a level sets off confetti, fireworks or a piñata. Night-time illustrated look with a big moon over rooftops.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12444c">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,6 +40,7 @@
     <div id="done" class="row" hidden><button id="again">Play again</button><button id="share">Copy result</button><button id="next" class="go">Next level</button></div>
   </footer>
 </div>
+<div id="party" aria-hidden="true"><canvas id="confetti"></canvas></div>
 <dialog id="levels" aria-labelledby="levels-h"><form method="dialog"><h2 id="levels-h">Levels</h2><button>Close</button></form><div id="level-list"></div></dialog>
 <dialog id="cats" aria-labelledby="cats-h"><form method="dialog"><h2 id="cats-h">Cats and baskets</h2><button>Close</button></form><div id="cat-list"></div>
   <p>Test version: everything marked Extra is free to try, and nothing is charged.</p></dialog>

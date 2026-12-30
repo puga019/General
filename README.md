@@ -11,7 +11,8 @@ an alarm clock or the dog that chases it. Points from finished levels buy darts,
     npm test         # rules, every level, and a year of daily puzzles
     npm run levels   # rebuild web/levels.js from the specs in tools/make-levels.mjs
 
-There is nothing to install or build; `web/` is plain HTML, CSS and JavaScript.
+The browser version needs no build; `web/` is plain HTML, CSS and JavaScript.
+The phone apps are made from the same files. See `CLAUDE.md` for how.
 
 ## Where things are
 
@@ -19,11 +20,11 @@ There is nothing to install or build; `web/` is plain HTML, CSS and JavaScript.
 - `web/levels.js`: generated levels, don't edit by hand
 - `web/classics.js`: the original 24 levels, frozen so people keep their stars
 - `web/art.js`: cats, baskets, animals, furniture and other artwork, and which ones are paid extras
+- `web/party.js`: the celebration when a level is finished
 - `web/game.js`: drawing, controls, saving and menus
 
 ## Not done yet
 
 - Payments: "Extra" cats and baskets and the shop's packs are free to use. Pack prices in `web/art.js` are suggestions.
-- App store builds: `web/` still needs wrapping as an Android and iPhone app.
+- App store builds: set up but not made yet. See `CLAUDE.md`.
 - Progress and streaks are saved on the one device only.
-- The font loads from Google Fonts, so it needs bundling for offline play.

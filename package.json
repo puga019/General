@@ -6,6 +6,19 @@
   "scripts": {
     "start": "npx --yes serve web",
     "test": "node --test",
-    "levels": "node tools/make-levels.mjs"
+    "levels": "node tools/make-levels.mjs",
+    "icons": "npx --yes -p playwright node tools/make-icons.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

@@ -1,3 +1,4 @@
+@font-face { font-family: Grandstander; src: url(fonts/grandstander.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
 :root { color-scheme: dark; --sky: #12444c; --deep: #0c3239; --cream: #fff3d9; --coral: #ff7a5c; --plum: #3a1522 }
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100% }
@@ -80,10 +81,40 @@ dialog > p { margin-top: 16px; font-size: 15px }
 @keyframes shake { 20%, 60% { transform: translateX(-9px) } 40%, 80% { transform: translateX(9px) } }
 .fly { animation: fly .8s ease-out both }
 @keyframes fly { from { transform: none } to { transform: translate(var(--x), var(--y)); opacity: 0 } }
+#party { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
+#confetti { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2 }
+#party div { position: absolute } #party svg { display: block; width: 100%; overflow: visible }
+.banner { left: 0; right: 0; text-align: center; z-index: 3; animation: fade .4s 2.3s both }
+.banner span { display: inline-block; white-space: nowrap; padding: 0 8px; font-size: clamp(38px, 11vw, 76px); font-weight: 800; line-height: 1.05; color: #ffd25e; -webkit-text-stroke: 10px var(--plum); paint-order: stroke fill }
+.banner i { display: inline-block; font-style: normal; animation: drop .55s cubic-bezier(.3, 1.8, .5, 1) both }
+@keyframes drop { from { transform: translateY(-60px) scale(.2) rotate(-25deg); opacity: 0 } }
+@keyframes fade { to { opacity: 0; transform: translateY(-30px) } }
+.parade { width: min(300px, 62vw); left: 100%; animation: run 3s .3s linear both }
+@keyframes run { to { transform: translateX(calc(-100vw - 100%)) } }
+.hop { animation: hop .2s ease-in-out infinite alternate } .late { animation-delay: .1s }
+@keyframes hop { from { transform: translateY(3px) rotate(-4deg) } to { transform: translateY(-13px) rotate(5deg) } }
+.parade .hop:first-child { animation: none }
+.lift { width: 44px; top: 100%; animation: lift 3s ease-in both }
+@keyframes lift { 50% { transform: translate(18px, -65vh) rotate(7deg) } to { transform: translate(-10px, -130vh) rotate(-6deg) } }
+.pinata { width: min(230px, 46vw); left: 50%; margin-left: max(-115px, -23vw); bottom: 42%; transform-origin: 50% 0; animation: hang .55s cubic-bezier(.3, 1.5, .5, 1) both, swing .28s .55s ease-in-out infinite alternate }
+@keyframes hang { from { transform: translateY(-120%) } }
+@keyframes swing { from { transform: rotate(-9deg) } to { transform: rotate(9deg) scale(1.05) } }
+.sweet { width: 40px; margin: -20px; z-index: 2; animation: toss 1.7s linear both }
+@keyframes toss { 25% { transform: translate(calc(var(--x) * .5), var(--up)) rotate(calc(var(--r) * .3)); animation-timing-function: ease-in } to { transform: translate(var(--x), var(--down)) rotate(var(--r)) } }
+.cheer { animation: cheer .7s ease-out }
+@keyframes cheer { 25% { transform: scale(.94) rotate(-1.5deg) } 55% { transform: scale(1.03) rotate(1.5deg) } 80% { transform: scale(.99) } }
+.joy { transform-box: fill-box; transform-origin: 50% 100%; animation: joy .32s ease-in-out 8 alternate }
+@keyframes joy { from { transform: scale(1.06, .9) rotate(-5deg) } to { transform: scale(.95, 1.12) rotate(5deg) translateY(-8px) } }
+#tip .stars .on { transform-box: fill-box; transform-origin: center; animation: star .5s cubic-bezier(.3, 2, .5, 1) backwards }
+#tip .stars .on:nth-child(2) { animation-delay: .2s } #tip .stars .on:nth-child(3) { animation-delay: .4s }
+@keyframes star { from { scale: 0; rotate: -120deg } }
+#next { animation: nudge .5s 1s 3 ease-in-out alternate }
+@keyframes nudge { to { scale: 1.08 } }
 .bob { animation: bob 1.6s ease-in-out infinite alternate }
 @keyframes bob { from { transform: translateY(-4px) } to { transform: translateY(5px) } }
 .wing { animation: flap .22s ease-in-out infinite alternate; transform-origin: 0 0 }
 @keyframes flap { from { transform: none } to { transform: scaleY(-.7) } }
 @media (max-height: 560px) { #tip { min-height: 36px; font-size: 15px } .big { width: 58px; height: 58px } h1 { font-size: 24px } .row { min-height: 58px } }
+@media (max-width: 760px) { h1 { font-size: 26px } nav { gap: 4px } nav button { padding-inline: 10px } #tray { gap: 4px } #tray span { width: 38px; height: 38px } }
 @media (max-width: 480px) { h1 { font-size: 26px } header > div:first-child { flex: 1 1 150px } #tray { gap: 4px } #tray span { width: 38px; height: 38px } nav { width: 100% } nav button { flex: 1 auto; padding-inline: 7px; font-size: 15px } }
-@media (prefers-reduced-motion: reduce) { .zzz text, .shake, .fly, .bob, .wing, .target { animation: none } .rise { display: none } }
+@media (prefers-reduced-motion: reduce) { .zzz text, .shake, .fly, .bob, .wing, .target, .joy, #next, #tip .stars .on { animation: none } .rise { display: none } }

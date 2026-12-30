@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+
+# Signing keys and store credentials must never be committed
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+keystore.properties
+
+# Build output
+*.aab
+*.apk
+*.ipa
+*.xcarchive

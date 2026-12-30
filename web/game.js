@@ -259,7 +259,7 @@ async function playOut(before, mine) {
   else if (state.status === 'awake') {
     $('stage').classList.add('shake');
     if (state.woke === 'dog') { bark(); say('Woof!', state.dog); } else tune([1200, 900, 1200, 900], .07, 'square');
-    voice('meow', .4); say('Meow!', state.cat);
+    voice('meow', state.woke === 'dog' ? .65 : .4); say('Meow!', state.cat);
   } else {
     if (thud) tune([110], .08);
     // Barks when it gets close, and now and then the rest of the time.
@@ -371,27 +371,28 @@ function tune(notes, gap, type = 'sine') {
   } catch { /* silent is fine */ }
 }
 
-// Animal voices are made from scratch: a buzzy note sliding in pitch, shaped by a moving filter.
-// Each step is [seconds, pitch, filter, loudness].
-const VOICES = {
-  bark: [[0, 260, 500, 0], [.015, 520, 1100, 1], [.06, 330, 900, .8], [.13, 150, 450, 0]],
-  meow: [[0, 430, 700, 0], [.08, 560, 1000, .6], [.25, 780, 2100, 1], [.45, 640, 1500, .8], [.75, 380, 650, 0]],
-};
+// Real recordings (see sounds/CREDITS.txt). Each play picks one at random and shifts the pitch a touch,
+// so it never sounds like the same clip over and over.
+const VOICES = { bark: ['bark-1', 'bark-2'], meow: ['meow-1', 'meow-2'] };
+const clips = {};
+for (const name of Object.values(VOICES).flat()) {
+  fetch(`sounds/${name}.mp3`).then(r => r.arrayBuffer()).then(b => new OfflineAudioContext(1, 1, 44100).decodeAudioData(b))
+    .then(clip => { clips[name] = clip; }).catch(() => { /* the speech bubbles still show */ });
+}
 function voice(kind, delay = 0) {
-  if (!save.sound) return;
+  const ready = VOICES[kind].filter(n => clips[n]);
+  if (!save.sound || !ready.length) return;
   try {
     audio ??= new AudioContext();
     audio.resume();
-    const o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain(), t = audio.currentTime + delay, steps = VOICES[kind];
-    o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = kind === 'bark' ? 1.2 : 3;
-    steps.forEach(([at, pitch, tone, loud], i) => {
-      const put = i ? 'linearRampToValueAtTime' : 'setValueAtTime';
-      o.frequency[put](pitch, t + at); f.frequency[put](tone, t + at); g.gain[put](loud * .45, t + at);
-    });
-    o.connect(f).connect(g).connect(audio.destination); o.start(t); o.stop(t + steps.at(-1)[0]);
+    const s = audio.createBufferSource(), g = audio.createGain();
+    s.buffer = clips[ready[Math.floor(Math.random() * ready.length)]];
+    s.playbackRate.value = .95 + Math.random() * .1;
+    g.gain.value = .6;
+    s.connect(g).connect(audio.destination); s.start(audio.currentTime + delay);
   } catch { /* silent is fine */ }
 }
-const bark = (delay = 0) => { voice('bark', delay); voice('bark', delay + .19); };
+const bark = (delay = 0) => voice('bark', delay);
 
 // A word that pops up over an animal, the right way up and leaning in from the walls.
 function say(word, i) {

@@ -21,6 +21,7 @@ The phone apps are made from the same files. See `CLAUDE.md` for how.
 - `web/classics.js`: the original 24 levels, frozen so people keep their stars
 - `web/art.js`: cats, baskets, animals, furniture and other artwork, and which ones are paid extras
 - `web/party.js`: the celebration when a level is finished
+- `web/sounds/`: real dog and cat recordings, free to use, with credits
 - `web/game.js`: drawing, controls, saving and menus
 
 ## Not done yet

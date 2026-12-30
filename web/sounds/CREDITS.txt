@@ -1,0 +1,7 @@
+Real recordings, released by their makers as CC0 (free for any use, no credit required).
+Trimmed from the copies in the ESC-50 collection, https://github.com/karolpiczak/ESC-50
+
+bark-1.mp3, bark-2.mp3: "A dog barking (close recording)" by felix.blume
+  https://freesound.org/people/felix.blume/sounds/199261/
+meow-1.mp3, meow-2.mp3: "Cat meowing x5" by peridactyloptrix
+  https://freesound.org/people/peridactyloptrix/sounds/214759/

@@ -36,7 +36,10 @@ test('bird flies up and holds the cat', () => {
   const s = after(['....', '....', '....', 'C.F.'], 1);
   assert.deepEqual([s.cat, s.bird], [13, 14]);
 });
-test('mouse is caught on the way past', () => assert.deepEqual(after(['...', '...', 'CM.'], 1).got, [0]));
+test('basket stays shut, and solid, until everything is collected', () => {
+  assert.deepEqual((s => [s.cat, s.status])(after(['M..', '...', 'C.B'], 1)), [7, 'play']);
+  assert.equal(after(['...', '...', 'CMB'], 1).status, 'home'); // collected on the way in
+});
 
 for (const [name, rooms] of [['new', ROOMS], ['classic', CLASSICS]]) {
   test(`every ${name} level is solvable in exactly its stated best`, () => {
@@ -44,10 +47,13 @@ for (const [name, rooms] of [['new', ROOMS], ['classic', CLASSICS]]) {
       const l = parse(rows), path = solve(l);
       assert.equal(path.length, best);
       assert.equal(path.reduce((s, d) => tilt(l, s, d), l.start).status, 'home');
-      assert.ok(solve(l, undefined, true), 'mouse can be caught');
     }
   });
 }
+test('new levels ask for one item, then two, then three', () => {
+  const counts = ROOMS.flatMap(r => r.levels.map(l => new Set(l.rows.join('').match(/[SKM]/g)).size));
+  assert.deepEqual(counts, [1, 2, ...Array(58).fill(3)]);
+});
 test('no two things ever share a cell, and tilts always settle', () => {
   const rng = seeded(1);
   for (const { levels } of ROOMS) for (const { rows } of levels) {
@@ -69,8 +75,8 @@ test('a year of daily puzzles: solvable, repeatable, quick to make', () => {
   for (let d = 0; d < 366; d++) {
     const date = new Date(2027, 0, 1 + d), t = performance.now(), p = daily(date);
     slowest = Math.max(slowest, performance.now() - t); sum += p.best;
-    assert.ok(p.best >= 3 && p.best <= 7, `${date}: ${p.best}`);
-    assert.ok(p.rows.join('').includes('M'));
+    assert.ok(p.best >= 4 && p.best <= 9, `${date}: ${p.best}`);
+    assert.equal(p.rows.join('').match(/[SKM]/g).length, 3);
     assert.equal(solve(parse(p.rows)).length, p.best);
     if (d < 7) assert.deepEqual(daily(date), p);
   }

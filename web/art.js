@@ -32,6 +32,8 @@ export const basketBack = b => `<path d="M-40 14L0-47L40 14" fill="none" stroke=
 export const basketFront = b => `<path d="M-43 14C-41 42-30 49 0 49S41 42 43 14C30 30-30 30-43 14Z" fill="${b.side}"/>
   <path d="M-38 31C-20 41 20 41 38 31M-26 26l4 20M-9 28l1 20M9 28l-1 20M26 26l-4 20" fill="none" stroke="${b.dark}" stroke-width="3" opacity=".55"/>`;
 
+export const lidArt = b => `<path d="M-45 16C-42-16-22-25 0-25S42-16 45 16Z" fill="${b.side}"/><path d="M-40 3C-20 11 20 11 40 3M-20-20L-26 14M0-24V16M20-20L26 14" fill="none" stroke="${b.dark}" stroke-width="3" opacity=".55"/><rect x="-47" y="11" width="94" height="10" rx="5" fill="${b.dark}"/><circle cy="-27" r="8" fill="#f4c542"/>`;
+
 export const clockArt = `<path d="M-24 36l-9 13M24 36l9 13" stroke="#4a2530" stroke-width="7" stroke-linecap="round"/>
   <path d="M-36-13a16 16 0 0 1 24-18ZM36-13a16 16 0 0 0-24-18Z" fill="#f4c542"/><path d="M0-30v-9" stroke="#4a2530" stroke-width="6"/>
   <circle cy="10" r="33" fill="#d8344a"/><circle cy="10" r="24" fill="#fff8ea"/>
@@ -55,9 +57,13 @@ export const birdArt = `<path d="M26-6L48-16L44 6Z" fill="#1f7fae"/><ellipse cx=
   <circle cx="-20" cy="-14" r="19" fill="#38a9dc"/><path d="M-37-16L-51-9L-36-5Z" fill="#f4b02a"/><circle cx="-25" cy="-17" r="4" fill="#1d1820"/>
   <g class="wing"><path d="M-6-2C4-34 30-40 40-30C36-12 22 6-6-2Z" fill="#1f7fae"/></g><path d="M-4 27v9M8 27v9" stroke="#f4b02a" stroke-width="4" stroke-linecap="round"/>`;
 
-export const mouseArt = `<path d="M0 14C6 0-4-6 0-14" fill="none" stroke="#6b5a55" stroke-width="2.500"/><ellipse cy="-28" rx="17" ry="20" fill="#e8506a"/><path d="M-5-6h10L0-13Z" fill="#e8506a"/><ellipse cx="-6" cy="-35" rx="4" ry="6" fill="#ffb3bf"/>
-  <path d="M20 34C40 40 40 22 30 20" fill="none" stroke="#d99aa2" stroke-width="4" stroke-linecap="round"/><path d="M-30 32C-24 14 14 8 24 32C24 42-20 42-30 32Z" fill="#9b949c"/>
-  <circle cx="-9" cy="16" r="9" fill="#9b949c"/><circle cx="-9" cy="16" r="5.500" fill="#f2b9c1"/><circle cx="-19" cy="27" r="3" fill="#1d1820"/><circle cx="-31" cy="32" r="3.500" fill="#d9596a"/>`;
+// Things to collect. `icon` alone goes in the tray; in the room each hangs from a balloon.
+export const ITEMS = {
+  S: { name: 'fish', balloon: '#f4b02a', shine: '#ffe09a', icon: '<path d="M14 28L36 14V42Z" fill="#1f7f86"/><ellipse cx="-6" cy="28" rx="26" ry="14" fill="#35aab0"/><path d="M-10 17C-4 24-4 32-10 39" fill="none" stroke="#1f7f86" stroke-width="3"/><circle cx="-20" cy="25" r="3.5" fill="#1d1820"/><path d="M2 20V36M9 21V35" stroke="#8fdcdc" stroke-width="3" stroke-linecap="round"/>' },
+  K: { name: 'milk', balloon: '#38a9dc', shine: '#b5e4f8', icon: '<path d="M-8 9H8V17Q17 21 17 29V41Q17 46 12 46H-12Q-17 46-17 41V29Q-17 21-8 17Z" fill="#fff" stroke="#6f94a8" stroke-width="3"/><rect x="-11" y="4" width="22" height="8" rx="3" fill="#d8344a"/><path d="M-15 29H15V38H-15Z" fill="#8cc9ea"/>' },
+  M: { name: 'mouse', balloon: '#e8506a', shine: '#ffb3bf', icon: '<path d="M20 34C40 40 40 22 30 20" fill="none" stroke="#d99aa2" stroke-width="4" stroke-linecap="round"/><path d="M-30 32C-24 14 14 8 24 32C24 42-20 42-30 32Z" fill="#9b949c"/><circle cx="-9" cy="16" r="9" fill="#9b949c"/><circle cx="-9" cy="16" r="5.5" fill="#f2b9c1"/><circle cx="-19" cy="27" r="3" fill="#1d1820"/><circle cx="-31" cy="32" r="3.5" fill="#d9596a"/>' },
+};
+export const itemArt = ({ balloon, shine, icon }) => `<path d="M0 14C6 0-4-6 0-14" fill="none" stroke="#6b5a55" stroke-width="2.5"/><ellipse cy="-28" rx="17" ry="20" fill="${balloon}"/><path d="M-5-6h10L0-13Z" fill="${balloon}"/><ellipse cx="-6" cy="-35" rx="4" ry="6" fill="${shine}"/>${icon}`;
 
 export const holeArt = `<circle r="47" fill="#8a5426"/><circle r="41" fill="#c98f56"/><circle r="34" fill="#22131d"/><path d="M-30-12A33 33 0 0 1 30-12A40 40 0 0 0-30-12Z" fill="#0d060b"/>`;
 

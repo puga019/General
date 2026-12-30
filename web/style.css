@@ -11,6 +11,11 @@ h1 { font-size: 32px; font-weight: 800; line-height: 1.05 }
 h2 { font-size: 26px; font-weight: 800 }
 h3 { font-size: 18px; margin: 18px 0 8px }
 nav { display: flex; gap: 6px }
+#tray { display: flex; gap: 6px }
+#tray svg { width: 44px; height: 44px; border-radius: 50%; background: var(--deep) }
+#tray svg > * { opacity: .45 }
+#tray .on { background: var(--cream) }
+#tray .on > * { opacity: 1 }
 button { font: inherit; font-weight: 700; color: var(--cream); background: var(--deep); border: 0; border-radius: 14px; min-height: 44px; padding: 6px 13px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 button:hover { background: #17545b }
 button:active { transform: translateY(2px) }
@@ -42,7 +47,6 @@ dialog button:hover { background: #ebcb94 }
 dialog button:focus-visible { outline-color: #b93a5b }
 dialog > p { margin-top: 16px; font-size: 15px }
 .note { font-size: 15px; margin-top: 22px }
-.got { display: inline-block !important; width: 24px !important; height: 14px; margin: 0 0 0 5px !important }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
 .grid button { min-height: 60px; line-height: 1.15; padding: 4px }
 .grid svg { width: 100%; max-width: 84px; display: block; margin: auto }
@@ -59,5 +63,5 @@ dialog > p { margin-top: 16px; font-size: 15px }
 .wing { animation: flap .22s ease-in-out infinite alternate; transform-origin: 0 0 }
 @keyframes flap { from { transform: none } to { transform: scaleY(-.7) } }
 @media (max-height: 560px) { #tip { min-height: 36px; font-size: 15px } .big { width: 58px; height: 58px } h1 { font-size: 24px } .row { min-height: 58px } }
-@media (max-width: 480px) { nav { width: 100% } nav button { flex: 1 auto; padding-inline: 8px; font-size: 15px } }
+@media (max-width: 480px) { h1 { font-size: 26px } header > div:first-child { flex: 1 1 150px } #tray { gap: 4px } #tray svg { width: 38px; height: 38px } nav { width: 100% } nav button { flex: 1 auto; padding-inline: 8px; font-size: 15px } }
 @media (prefers-reduced-motion: reduce) { .zzz text, .shake, .fly, .bob, .wing { animation: none } }

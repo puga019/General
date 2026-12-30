@@ -1,8 +1,9 @@
 # Sleepy cat
 
-A puzzle game: tilt the room so the sleeping cat slides into its basket without being woken by
-an alarm clock or the dog that chases it. Holes link opposite sides, the bird flies up and can hold the cat,
-and mice are a bonus to catch. 60 levels in six rooms, the 24 original "classic" levels, plus a daily puzzle that is the same for everyone.
+A puzzle game: tilt the room so the sleeping cat collects a fish, milk and a mouse, which
+opens its basket, then slides in without being woken by
+an alarm clock or the dog that chases it. Holes link opposite sides, the bird flies up and can hold the cat.
+60 levels in six rooms, the 24 original "classic" levels, plus a daily puzzle that is the same for everyone.
 
 ## Run it
 

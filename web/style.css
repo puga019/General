@@ -112,9 +112,14 @@ dialog > p { margin-top: 16px; font-size: 15px }
 @keyframes nudge { to { scale: 1.08 } }
 .bob { animation: bob 1.6s ease-in-out infinite alternate }
 @keyframes bob { from { transform: translateY(-4px) } to { transform: translateY(5px) } }
+.tail { transform-box: fill-box; transform-origin: 0 100%; animation: wag .32s ease-in-out infinite alternate }
+.keen .tail, .parade .tail { animation-duration: .13s }
+@keyframes wag { from { transform: rotate(-24deg) } to { transform: rotate(30deg) } }
+.say { font-family: Grandstander, sans-serif; font-weight: 800; fill: #fff; stroke: var(--plum); stroke-width: 9px; paint-order: stroke; stroke-linejoin: round; animation: say 1.3s ease-out both }
+@keyframes say { 0% { scale: 0 } 15% { scale: 1.2 } 25%, 75% { scale: 1; opacity: 1 } 100% { scale: 1; opacity: 0 } }
 .wing { animation: flap .22s ease-in-out infinite alternate; transform-origin: 0 0 }
 @keyframes flap { from { transform: none } to { transform: scaleY(-.7) } }
 @media (max-height: 560px) { #tip { min-height: 36px; font-size: 15px } .big { width: 58px; height: 58px } h1 { font-size: 24px } .row { min-height: 58px } }
 @media (max-width: 760px) { h1 { font-size: 26px } nav { gap: 4px } nav button { padding-inline: 10px } #tray { gap: 4px } #tray span { width: 38px; height: 38px } }
 @media (max-width: 480px) { h1 { font-size: 26px } header > div:first-child { flex: 1 1 150px } #tray { gap: 4px } #tray span { width: 38px; height: 38px } nav { width: 100% } nav button { flex: 1 auto; padding-inline: 7px; font-size: 15px } }
-@media (prefers-reduced-motion: reduce) { .zzz text, .shake, .fly, .bob, .wing, .target, .joy, #next, #tip .stars .on { animation: none } .rise { display: none } }
+@media (prefers-reduced-motion: reduce) { .zzz text, .shake, .fly, .bob, .wing, .tail, .say, .target, .joy, #next, #tip .stars .on { animation: none } .rise { display: none } }

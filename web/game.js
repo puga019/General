@@ -142,7 +142,7 @@ function build() {
       ${state.dog < 0 ? '' : `<g id="dog"><g id="dog-face">${dogArt}</g></g>`}
       <g id="cat"></g>
       <g data-at="${level.basket}" class="up">${basketFront(basketLook())}<g id="lid">${lidArt(basketLook())}</g></g>
-      <g id="zzz"></g><g id="burst"></g><g id="aim"></g>
+      <g id="zzz"></g><g id="burst"></g><g id="words"></g><g id="aim"></g>
     </g></g>`;
   drawCat(); place(state); showItems(state.got);
 }
@@ -209,7 +209,7 @@ async function turn(dir) {
   const mine = run, before = state, from = angle;
   state = play(level, before, dir);
   history.push(state); dirs.push(dir); remember();
-  $('left').classList.remove('nudge'); $('right').classList.remove('nudge');
+  $('left').classList.remove('nudge'); $('right').classList.remove('nudge'); $('words').innerHTML = '';
 
   await animate(280, t => { angle = from + dir * 90 * (t * t * (3 - 2 * t)); place(before); });
   if (mine !== run) return;
@@ -258,8 +258,14 @@ async function playOut(before, mine) {
   if (state.status === 'home') { win(); burst(state.cat, '#ff7a5c', 10); tune([523, 659, 784, 1047, 784, 1047, 1319], .1); }
   else if (state.status === 'awake') {
     $('stage').classList.add('shake');
-    if (state.woke === 'dog') tune([260, 180, 260, 180], .08, 'square'); else tune([1200, 900, 1200, 900], .07, 'square');
-  } else if (thud) tune([110], .08);
+    if (state.woke === 'dog') { bark(); say('Woof!', state.dog); } else tune([1200, 900, 1200, 900], .07, 'square');
+    voice('meow', .4); say('Meow!', state.cat);
+  } else {
+    if (thud) tune([110], .08);
+    // Barks when it gets close, and now and then the rest of the time.
+    if (state.dog >= 0 && typeof dirs.at(-1) === 'number' && (dogNear() || tilts() % 3 === 0)) { bark(.08); say('Woof!', state.dog); }
+  }
+  $('dog')?.classList.toggle('keen', dogNear());
   refresh();
   if (gained) countUp();
   if (queued) { const d = queued; queued = 0; turn(d); }
@@ -281,7 +287,7 @@ function win() {
   }
   save.points += gained;
   keep();
-  party({ stars: got, grand: roomDone, tune, words: roomDone ? `${puzzle.room.name} complete!` : ['Home safe!', 'Lovely!', 'Purrfect!'][got - 1] });
+  party({ stars: got, grand: roomDone, tune, bark, words: roomDone ? `${puzzle.room.name} complete!` : ['Home safe!', 'Lovely!', 'Purrfect!'][got - 1] });
 }
 
 // The points tick up in the message and on the shop button.
@@ -363,6 +369,36 @@ function tune(notes, gap, type = 'sine') {
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + gap * 2);
     });
   } catch { /* silent is fine */ }
+}
+
+// Animal voices are made from scratch: a buzzy note sliding in pitch, shaped by a moving filter.
+// Each step is [seconds, pitch, filter, loudness].
+const VOICES = {
+  bark: [[0, 260, 500, 0], [.015, 520, 1100, 1], [.06, 330, 900, .8], [.13, 150, 450, 0]],
+  meow: [[0, 430, 700, 0], [.08, 560, 1000, .6], [.25, 780, 2100, 1], [.45, 640, 1500, .8], [.75, 380, 650, 0]],
+};
+function voice(kind, delay = 0) {
+  if (!save.sound) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume();
+    const o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain(), t = audio.currentTime + delay, steps = VOICES[kind];
+    o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = kind === 'bark' ? 1.2 : 3;
+    steps.forEach(([at, pitch, tone, loud], i) => {
+      const put = i ? 'linearRampToValueAtTime' : 'setValueAtTime';
+      o.frequency[put](pitch, t + at); f.frequency[put](tone, t + at); g.gain[put](loud * .45, t + at);
+    });
+    o.connect(f).connect(g).connect(audio.destination); o.start(t); o.stop(t + steps.at(-1)[0]);
+  } catch { /* silent is fine */ }
+}
+const bark = (delay = 0) => { voice('bark', delay); voice('bark', delay + .19); };
+
+// A word that pops up over an animal, the right way up and leaning in from the walls.
+function say(word, i) {
+  const [x, y] = xy(i), a = angle * Math.PI / 180, mid = level.n * 50, size = 22 + level.n * 4;
+  const side = (x - mid) * Math.cos(a) - (y - mid) * Math.sin(a), up = (x - mid) * Math.sin(a) + (y - mid) * Math.cos(a);
+  const lean = Math.abs(side) > mid - 100 ? -Math.sign(side) * size * .9 : 0;
+  $('words').insertAdjacentHTML('beforeend', `<g transform="translate(${x} ${y}) rotate(${-angle}) translate(${lean} ${up < 100 - mid ? 60 + size : -50})"><text class="say" text-anchor="middle" font-size="${size}">${word}</text></g>`);
 }
 
 // ---- Text and buttons ----

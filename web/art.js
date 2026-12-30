@@ -42,7 +42,7 @@ export const clockArt = `<path d="M-24 36l-9 13M24 36l9 13" stroke="#4a2530" str
 export const yarnArt = `<circle cy="8" r="42" fill="#3d7fc4"/><path d="M-36-12C-10-22 22-8 34 32M-41 6C-14-6 12 10 20 45M-36 28C-22 18-6 28-2 49M4-33C24-24 38-8 41 12M-12-31C10-28 32-10 40 22" fill="none" stroke="#24568f" stroke-width="4" stroke-linecap="round"/>`;
 
 // Faces left; the game flips it to face the cat.
-export const dogArt = `<path d="M34 14C48 4 50-12 44-22" fill="none" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/>
+export const dogArt = `<path class="tail" d="M34 14C48 4 50-12 44-22" fill="none" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/>
   <path d="M-14 26V48M0 28V48M22 26V48M35 24V48" stroke="#8d5832" stroke-width="10" stroke-linecap="round"/>
   <path d="M-18 4C0-4 26-4 38 6C44 18 40 34 32 36H-12C-24 30-26 14-18 4Z" fill="#a96c3f"/>
   <path d="M10-1C24-3 36 2 39 12C32 20 14 16 10-1Z" fill="#7a4a2a"/>

@@ -67,8 +67,8 @@ export function stopParty() {
   $('room').classList.remove('cheer');
 }
 
-/** stars: 1 to 3. words: the banner. grand: everything at once. tune(notes, gap, type) plays a sound. */
-export function party({ stars, words, grand, tune }) {
+/** stars: 1 to 3. words: the banner. grand: everything at once. tune(notes, gap, type) plays a sound, bark() the dog. */
+export function party({ stars, words, grand, tune, bark }) {
   stopParty();
   if (calm.matches) return;
   const w = innerWidth, h = innerHeight, c = $('confetti'), k = Math.min(2, devicePixelRatio || 1);
@@ -85,6 +85,8 @@ export function party({ stars, words, grand, tune }) {
   // The dog chases the mouse along the floor while the bird flies over.
   add('parade', `<svg viewBox="-60 -110 420 165"><g transform="translate(40 -20)" class="hop">${ITEMS.M.icon}</g><g transform="translate(230 0)"><g class="hop late">${dogArt}</g></g><g transform="translate(140 -70)">${birdArt}</g></svg>`,
     { top: `${room.bottom - 62}px` });
+
+  later(1700, () => bark());
 
   if (stars === 1 || grand) for (let i = 0; i < 9; i++) add('lift', `<svg viewBox="-20 -52 40 110"><path d="M0-6C8 14-8 30 0 56" stroke="#fff3d9" stroke-width="2" fill="none"/><ellipse cy="-28" rx="18" ry="22" fill="${COLOURS[i % 5]}"/><path d="M-5-4h10L0-11Z" fill="${COLOURS[i % 5]}"/><ellipse cx="-6" cy="-36" rx="4" ry="6" fill="#fff" opacity=".6"/></svg>`,
     { left: `${4 + i * 10.5}%`, 'animation-delay': `${i * 5 % 9 * 90}ms` });

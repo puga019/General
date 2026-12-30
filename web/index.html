@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sleepy cat</title>
-<meta name="claude:search" content="A cosy puzzle game about gravity. Tilt a room left or right so a sleeping cat slides into its hanging basket without touching an alarm clock. Has 24 levels in three rooms, a daily puzzle with a streak, and a choice of cats and baskets. Night-time illustrated look with a big moon over rooftops.">
+<meta name="claude:search" content="A cosy puzzle game about gravity. Tilt a furnished room left or right so a sleeping cat slides into its hanging basket, catching mice on the way while dodging alarm clocks and a dog that chases it. Holes link opposite sides and a bird can hold the cat up. Has 84 levels, a daily puzzle with a streak, and a choice of cats and baskets. Night-time illustrated look with a big moon over rooftops.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12444c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
@@ -34,7 +34,8 @@
       <div><button id="undo">Undo</button><button id="restart">Restart</button><button id="hint">Hint</button></div>
       <button id="right" class="big" aria-label="Tilt right"><svg viewBox="0 0 48 48"><path d="M10 34a16 16 0 1 1 28-12M38 9v14H24"/></svg></button>
     </div>
-    <div id="done" hidden><button id="again">Play again</button><button id="share">Copy result</button><button id="next" class="go">Next level</button></div>
+    <div id="woken" class="row" hidden><button id="over">Start again</button><button id="back" class="go">Take back that tilt</button></div>
+    <div id="done" class="row" hidden><button id="again">Play again</button><button id="share">Copy result</button><button id="next" class="go">Next level</button></div>
   </footer>
 </div>
 <dialog id="levels" aria-labelledby="levels-h"><form method="dialog"><h2 id="levels-h">Levels</h2><button>Close</button></form><div id="level-list"></div></dialog>

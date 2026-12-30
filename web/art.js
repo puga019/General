@@ -38,3 +38,46 @@ export const clockArt = `<path d="M-24 36l-9 13M24 36l9 13" stroke="#4a2530" str
   <path d="M0 10V-5M0 10l11 6" stroke="#4a2530" stroke-width="5" stroke-linecap="round"/>`;
 
 export const yarnArt = `<circle cy="8" r="42" fill="#3d7fc4"/><path d="M-36-12C-10-22 22-8 34 32M-41 6C-14-6 12 10 20 45M-36 28C-22 18-6 28-2 49M4-33C24-24 38-8 41 12M-12-31C10-28 32-10 40 22" fill="none" stroke="#24568f" stroke-width="4" stroke-linecap="round"/>`;
+
+// Faces left; the game flips it to face the cat.
+export const dogArt = `<path d="M34 14C48 4 50-12 44-22" fill="none" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-14 26V48M0 28V48M22 26V48M35 24V48" stroke="#8d5832" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-18 4C0-4 26-4 38 6C44 18 40 34 32 36H-12C-24 30-26 14-18 4Z" fill="#a96c3f"/>
+  <path d="M10-1C24-3 36 2 39 12C32 20 14 16 10-1Z" fill="#7a4a2a"/>
+  <path d="M-46-10C-46-22-34-36-18-35C-2-34 4-20 2-8C0 8-10 14-22 13H-38C-48 12-50 2-46-10Z" fill="#a96c3f"/>
+  <path d="M-49-4C-44-10-30-10-25-3C-22 8-30 13-38 13C-48 12-52 4-49-4Z" fill="#fbeedd"/>
+  <path d="M-10-33C6-36 14-22 10-4C8 6-4 6-6-6Z" fill="#7a4a2a"/>
+  <ellipse cx="-46" cy="-5" rx="6" ry="5" fill="#2b1a16"/><circle cx="-26" cy="-17" r="5.500" fill="#fff"/><circle cx="-28" cy="-17" r="3.500" fill="#2b1a16"/>
+  <path d="M-42 6q6 5 12 0" fill="none" stroke="#2b1a16" stroke-width="3" stroke-linecap="round"/><path d="M-37 8v7a4 4 0 0 0 8 0V7Z" fill="#e8677a"/>
+  <path d="M-20 14C-10 14-4 10 0 4" fill="none" stroke="#2f8f96" stroke-width="7" stroke-linecap="round"/>`;
+
+export const birdArt = `<path d="M26-6L48-16L44 6Z" fill="#1f7fae"/><ellipse cx="2" cy="2" rx="32" ry="25" fill="#38a9dc"/><ellipse cx="-6" cy="12" rx="20" ry="13" fill="#e9f7fb"/>
+  <circle cx="-20" cy="-14" r="19" fill="#38a9dc"/><path d="M-37-16L-51-9L-36-5Z" fill="#f4b02a"/><circle cx="-25" cy="-17" r="4" fill="#1d1820"/>
+  <g class="wing"><path d="M-6-2C4-34 30-40 40-30C36-12 22 6-6-2Z" fill="#1f7fae"/></g><path d="M-4 27v9M8 27v9" stroke="#f4b02a" stroke-width="4" stroke-linecap="round"/>`;
+
+export const mouseArt = `<path d="M0 14C6 0-4-6 0-14" fill="none" stroke="#6b5a55" stroke-width="2.500"/><ellipse cy="-28" rx="17" ry="20" fill="#e8506a"/><path d="M-5-6h10L0-13Z" fill="#e8506a"/><ellipse cx="-6" cy="-35" rx="4" ry="6" fill="#ffb3bf"/>
+  <path d="M20 34C40 40 40 22 30 20" fill="none" stroke="#d99aa2" stroke-width="4" stroke-linecap="round"/><path d="M-30 32C-24 14 14 8 24 32C24 42-20 42-30 32Z" fill="#9b949c"/>
+  <circle cx="-9" cy="16" r="9" fill="#9b949c"/><circle cx="-9" cy="16" r="5.500" fill="#f2b9c1"/><circle cx="-19" cy="27" r="3" fill="#1d1820"/><circle cx="-31" cy="32" r="3.500" fill="#d9596a"/>`;
+
+export const holeArt = `<circle r="47" fill="#8a5426"/><circle r="41" fill="#c98f56"/><circle r="34" fill="#22131d"/><path d="M-30-12A33 33 0 0 1 30-12A40 40 0 0 0-30-12Z" fill="#0d060b"/>`;
+
+export const heartArt = '<path d="M0 12C-20-2-14-16-5-14Q-1-13 0-8Q1-13 5-14C14-16 20-2 0 12Z"/>';
+
+// Furniture fills whole cells, so what you see is what stops the cat.
+// Drawn from the top left corner: singles are 100x100, wide 200x100, tall 100x200.
+const legs = xs => `<path d="${xs.map(x => `M${x} 80V97`).join('')}" stroke="#5a3420" stroke-width="10" stroke-linecap="round"/>`;
+export const FURNITURE = {
+  single: [
+    c => `${legs([18, 82])}<path d="M14 52V20Q14 3 32 3H68Q86 3 86 20V52Z" fill="${c}"/><path d="M27 48V26Q27 15 38 15H62Q73 15 73 26V48Z" fill="#fff" opacity=".18"/><rect x="18" y="50" width="64" height="24" rx="8" fill="#fff3d9"/><rect x="3" y="38" width="22" height="48" rx="10" fill="${c}"/><rect x="75" y="38" width="22" height="48" rx="10" fill="${c}"/><rect x="10" y="68" width="80" height="20" rx="6" fill="${c}"/>`,
+    () => `${legs([14, 86])}<rect x="3" y="3" width="94" height="86" rx="8" fill="#9a6236"/><rect x="3" y="3" width="94" height="12" rx="6" fill="#bd8250"/><path d="M12 22H88V40H12ZM12 45H88V62H12ZM12 67H88V83H12Z" fill="#b57643"/><path d="M43 31H57M43 54H57M43 75H57" stroke="#f4c542" stroke-width="6" stroke-linecap="round"/>`,
+    c => `<path d="M24 14L18 97M76 14L82 97M24 66H76" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/><path d="M36 20V56M50 20V56M64 20V56" stroke="#9a6236" stroke-width="6"/><rect x="16" y="3" width="68" height="18" rx="9" fill="#9a6236"/><rect x="5" y="48" width="90" height="17" rx="8" fill="${c}"/>`,
+  ],
+  wide: [
+    c => `${legs([22, 178])}<path d="M18 60V22Q18 3 38 3H162Q182 3 182 22V60Z" fill="${c}"/><path d="M100 8V50" stroke="#000" stroke-width="3" opacity=".25"/><rect x="24" y="48" width="75" height="25" rx="8" fill="#fff3d9"/><rect x="101" y="48" width="75" height="25" rx="8" fill="#fff3d9"/><rect x="3" y="34" width="28" height="54" rx="12" fill="${c}"/><rect x="169" y="34" width="28" height="54" rx="12" fill="${c}"/><rect x="14" y="68" width="172" height="21" rx="6" fill="${c}"/>`,
+    c => `<path d="M24 20V97M176 20V97" stroke="#7a4a2a" stroke-width="12" stroke-linecap="round"/><rect x="3" y="3" width="194" height="18" rx="8" fill="#9a6236"/><path d="M12 8H188V52L166 66L144 52L122 66L100 52L78 66L56 52L34 66L12 52Z" fill="${c}"/><path d="M12 8H188V20H12Z" fill="#fff" opacity=".3"/>`,
+  ],
+  tall: [
+    c => `<rect x="3" y="3" width="94" height="194" rx="8" fill="#7a4a2a"/><path d="M13 13H87V66H13ZM13 75H87V128H13ZM13 137H87V188H13Z" fill="#4e2d1b"/><path d="M20 66V26M44 66V30M20 128V84M66 128V92M32 188V148M78 188V152" stroke="${c}" stroke-width="10"/><path d="M32 66V20M80 66V34M32 128V90M44 188V156" stroke="#f4c542" stroke-width="10"/><path d="M56 66V24M44 128V82M78 128V84M20 188V154M62 188V146" stroke="#38a9dc" stroke-width="10"/>`,
+    () => `${legs([16, 84]).replaceAll('80V97', '180V197')}<rect x="3" y="3" width="94" height="186" rx="10" fill="#9a6236"/><rect x="3" y="3" width="94" height="14" rx="7" fill="#bd8250"/><path d="M11 24H47V180H11ZM53 24H89V180H53Z" fill="#b57643"/><path d="M41 92V112M59 92V112" stroke="#f4c542" stroke-width="6" stroke-linecap="round"/>`,
+  ],
+};

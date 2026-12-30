@@ -1,0 +1,11 @@
+{
+  "name": "sleepy-cat",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve web",
+    "test": "node --test",
+    "levels": "node tools/make-levels.mjs"
+  }
+}

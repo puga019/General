@@ -31,8 +31,28 @@ export function parse(rows) {
     if (c === 'D') dog = i;
     if (c === 'F') bird = i;
   });
-  level.start = { turn: 0, cat, yarn, dog, bird, got: [], status: 'play', woke: '', frames: [] };
+  level.start = { turn: 0, cat, yarn, dog, bird, got: [], gone: [], status: 'play', woke: '', frames: [] };
   return level;
+}
+
+/** Lone and paired wall cells are furniture; bigger clumps are walls. Returns lists of cells. */
+export function groups({ n, walls }) {
+  const seen = new Set(), out = [];
+  for (const i of walls) {
+    if (seen.has(i)) continue;
+    const group = [i]; seen.add(i);
+    for (const g of group) for (const j of [g % n ? g - 1 : -1, g % n < n - 1 ? g + 1 : -1, g - n, g + n])
+      if (walls.has(j) && !seen.has(j)) { seen.add(j); group.push(j); }
+    out.push(group.sort((a, b) => a - b));
+  }
+  return out;
+}
+
+/** The level as it stands once the player has cleared things out of it. */
+export function current(level, state) {
+  if (!state.gone.length) return level;
+  const keep = set => new Set([...set].filter(i => !state.gone.includes(i)));
+  return { ...level, walls: keep(level.walls), clocks: keep(level.clocks) };
 }
 
 function step(level, i, [dx, dy]) {
@@ -106,6 +126,7 @@ function settle(level, s) {
 /** dir is 1 for clockwise, -1 for anticlockwise. */
 export function tilt(level, state, dir) {
   if (state.status !== 'play') return state;
+  level = current(level, state);
   const s = { ...state, yarn: [...state.yarn], turn: (state.turn + dir + 4) % 4, frames: [] };
   settle(level, s);
   if (s.status === 'play' && s.dog >= 0) {
@@ -122,24 +143,65 @@ export function tilt(level, state, dir) {
   return s;
 }
 
-const key = s => `${s.turn}|${s.cat}|${s.dog}|${s.bird}|${[...s.yarn].sort((a, b) => a - b)}|${[...s.got].sort()}`;
+/** What a helper can be used on: [{ use, cells, name }]. `use` is the text saved in the move list. */
+export function targets(level, state, tool) {
+  if (state.status !== 'play') return [];
+  if (tool === 'dart') return level.items.map((i, k) => ({ use: `dart ${k}`, cells: [i], name: 'balloon' })).filter((_, k) => !state.got.includes(k));
+  const now = current(level, state);
+  return [
+    ...groups(now).filter(g => g.length < 3).map(cells => ({ use: `clear cell ${cells[0]}`, cells, name: 'furniture' })),
+    ...[...now.clocks].map(i => ({ use: `clear cell ${i}`, cells: [i], name: 'alarm clock' })),
+    ...state.yarn.map((i, k) => ({ use: `clear yarn ${k}`, cells: [i], name: 'yarn' })),
+    ...(state.dog < 0 ? [] : [{ use: 'clear dog', cells: [state.dog], name: 'dog' }]),
+    ...(state.bird < 0 ? [] : [{ use: 'clear bird', cells: [state.bird], name: 'bird' }]),
+  ];
+}
 
-/** Shortest list of tilts that collects everything and reaches the basket, or null. */
-export function solve(level, from = level.start) {
+/** One move: 1 or -1 to tilt, or the `use` text of a helper. Helpers can make things fall, but the dog stays put. */
+export function play(level, state, move) {
+  if (typeof move === 'number') return tilt(level, state, move);
+  const target = targets(level, state, move.split(' ')[0]).find(t => t.use === move);
+  if (!target) return state;
+  const s = { ...state, yarn: [...state.yarn], frames: [] };
+  const [tool, what, k] = move.split(' ');
+  if (tool === 'dart') s.got = [...s.got, +what];
+  else if (what === 'cell') s.gone = [...s.gone, ...target.cells];
+  else if (what === 'yarn') s.yarn.splice(+k, 1);
+  else s[what] = -1;
+  settle(current(level, s), s);
+  return s;
+}
+
+// Everything that affects play, packed into one number.
+function key(n, s) {
+  const cells = n * n + 1;
+  let k = s.turn;
+  for (const i of [s.cat, s.dog + 1, s.bird + 1, ...(s.yarn.length > 1 ? [...s.yarn].sort((a, b) => a - b) : s.yarn)]) k = k * cells + i;
+  let got = 0;
+  for (const g of s.got) got |= 1 << g;
+  return k * 64 + got;
+}
+
+/** Shortest list of tilts that collects everything and reaches the basket, or null if there is none within `limit`. */
+export function solve(level, from = level.start, limit = Infinity) {
   if (from.status !== 'play') return null;
-  const queue = [{ s: from, dir: 0, prev: null }];
-  const seen = new Set([key(from)]);
-  for (let i = 0; i < queue.length; i++) {
+  level = current(level, from);
+  from = { ...from, gone: [] };
+  const queue = [{ s: from, dir: 0, prev: null, depth: 0 }];
+  const seen = new Set([key(level.n, from)]);
+  for (let i = 0; i < queue.length && queue[i].depth < limit; i++) {
     for (const dir of [-1, 1]) {
       const s = tilt(level, queue[i].s, dir);
-      const node = { s, dir, prev: queue[i] };
+      const node = { s, dir, prev: queue[i], depth: queue[i].depth + 1 };
       if (s.status === 'home') {
         const path = [];
         for (let k = node; k.prev; k = k.prev) path.unshift(k.dir);
         return path;
       }
-      if (s.status !== 'play' || seen.has(key(s))) continue;
-      seen.add(key(s));
+      if (s.status !== 'play') continue;
+      const id = key(level.n, s);
+      if (seen.has(id)) continue;
+      seen.add(id);
       queue.push(node);
     }
   }
@@ -216,9 +278,9 @@ export function generate(rng, spec, tries = 6000, maxMs = Infinity) {
     let rows, best;
     for (let k = 0; k < 6; k++) {
       const trial = [...placed];
-      for (const c of ITEMS.slice(0, items)) { let i; do i = free[pick(free.length)]; while (trial[i] !== '.'); trial[i] = c; }
+      for (const c of ITEMS.repeat(3).slice(0, items)) { let i; do i = free[pick(free.length)]; while (trial[i] !== '.'); trial[i] = c; }
       rows = toRows(trial);
-      best = solve(parse(rows))?.length;
+      best = solve(parse(rows), undefined, max)?.length;
       if (best && best <= max && (!fallback || best > fallback.best)) fallback = { rows, best };
       if (best >= min && best <= max) break;
       best = 0;
@@ -226,8 +288,9 @@ export function generate(rng, spec, tries = 6000, maxMs = Infinity) {
     if (!best) continue;
 
     // Everything in the room must earn its place: helpers change the answer, dangers actually bite.
-    const without = c => solve(parse(rows.map(r => r.replaceAll(c, '.'))))?.length;
-    if ((yarn && without('Y') === best) || (bird && without('F') === best) || (holes && without('O') === best)) continue;
+    const without = c => solve(parse(rows.map(r => r.replaceAll(c, '.'))), undefined, best)?.length;
+    const idle = [yarn && 'Y', bird && 'F', holes && 'O'].filter(Boolean).map(c => without(c) === best);
+    if (spec.loose ? idle.length && idle.every(Boolean) : idle.some(Boolean)) continue; // in busy rooms one that matters is enough
     const odds = luck(parse(rows), best, rng);
     if (odds.home < ease || (clocks && odds.clock < .08) || (dog && odds.dog < .08)) continue;
 

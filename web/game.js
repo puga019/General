@@ -1,7 +1,7 @@
-import { parse, tilt, solve, daily, stars } from './logic.js';
+import { parse, play, targets, groups, current, solve, daily, stars } from './logic.js';
 import { ROOMS } from './levels.js';
 import { CLASSICS } from './classics.js';
-import { CATS, BASKETS, FURNITURE, ITEMS, itemArt, lidArt, catArt, basketBack, basketFront, clockArt, yarnArt, dogArt, birdArt, holeArt, heartArt } from './art.js';
+import { CATS, BASKETS, FURNITURE, ITEMS, HELPERS, OFFERS, COIN, dartArt, itemArt, lidArt, catArt, basketBack, basketFront, clockArt, yarnArt, dogArt, birdArt, holeArt, heartArt } from './art.js';
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,6 +13,9 @@ const LOOK = {
   library: { frame: '#2f6b5e', edge: '#478a7a', paper: '#e9dcb8', mark: '#dccb9d', cloth: '#a33f4a' },
   lounge: { frame: '#35598c', edge: '#5179b0', paper: '#f6d9c8', mark: '#ecc6b0', cloth: '#d8713b' },
   sunroom: { frame: '#5f8a3a', edge: '#7fab55', paper: '#fdf3c9', mark: '#f2e29c', cloth: '#d3567d' },
+  garage: { frame: '#4d5b66', edge: '#6d7d89', paper: '#dfe3dc', mark: '#cdd3cb', cloth: '#d8a22b' },
+  garden: { frame: '#3f7a3c', edge: '#5c9c55', paper: '#d5ebb0', mark: '#c2de98', cloth: '#d3567d' },
+  castle: { frame: '#7b2f4b', edge: '#a04b69', paper: '#ead8c6', mark: '#dbc4ae', cloth: '#35598c' },
   attic: { frame: '#5b4a78', edge: '#7a679a', paper: '#e3c3b4', mark: '#d6ae9d', cloth: '#7a679a' },
 };
 const TIPS = {
@@ -23,11 +26,18 @@ const TIPS = {
   'kitchen-6': 'New: yarn. It rolls too, and the cat can rest against it.',
   'library-1': 'New: holes. Fall in one side and come out of the other.',
   'lounge-1': 'New: the dog. It takes one step towards the cat after every tilt.',
+  'garage-1': 'A bigger room, and four things to collect.',
+  'garden-1': 'Bigger still, with five things to collect. Darts are handy here.',
+  'castle-1': 'The grand finale: six things to collect in the biggest rooms.',
   'sunroom-1': 'New: the bird. It always flies up, and it can hold the cat.',
 };
 
+// Points for finishing: a base, more for each thing collected, more for each star.
+function worth(l, moves) { return 20 + 10 * (l.rows.join('').match(/[SKM]/g)?.length ?? 0) + 10 * stars(moves, l.best); }
+
 // ---- Saved progress (this device only) ----
-const save = { v: 3, at: 'bedroom-1', moves: [], best: {}, cat: 'ginger', basket: 'wicker', sound: true, streak: 0, lastDaily: '', dailyMoves: 0 };
+const save = { v: 4, at: 'bedroom-1', moves: [], best: {}, cat: 'ginger', basket: 'wicker', sound: true, streak: 0, lastDaily: '', dailyMoves: 0,
+  points: 0, paid: {}, dart: 3, clear: 2, hint: 5 };
 try {
   const old = JSON.parse(localStorage.getItem('sleepy-cat'));
   if (old && !old.v) { // first version: levels were numbered 0-23 and are now the classics
@@ -35,6 +45,10 @@ try {
     old.at = 'bedroom-1'; old.moves = []; old.v = 2;
   }
   if (old?.v === 2) { old.moves = []; old.v = 3; } // rooms were rebuilt for collecting; stars are kept
+  if (old?.v === 3) { // points arrived: pay out for stars already earned
+    old.v = 4; old.points = 0; old.paid = {};
+    for (const l of LEVELS) if (old.best?.[l.id]) old.points += old.paid[l.id] = worth(l, old.best[l.id]);
+  }
   Object.assign(save, old);
 } catch { /* play without saving */ }
 const keep = () => { try { localStorage.setItem('sleepy-cat', JSON.stringify(save)); } catch { /* as above */ } };
@@ -45,10 +59,16 @@ const day = (offset = 0) => {
 const streak = () => (save.lastDaily === day() || save.lastDaily === day(-1) ? save.streak : 0);
 
 // ---- Current puzzle ----
-let puzzle, level, history, dirs, state, angle, busy = false, queued = 0, run = 0;
+let puzzle, level, history, dirs, state, angle, busy = false, queued = 0, run = 0, aiming = '', gained = 0, hinted = '';
+const tilts = () => dirs.filter(d => typeof d === 'number').length;
+const now = () => current(level, state);
+
+// Helpers used on an attempt that was undone or abandoned go back in the bag.
+function refund(moves) { for (const m of moves) if (typeof m === 'string') save[m.split(' ')[0]]++; }
 
 function open(at, moves = []) {
-  run++; busy = false; queued = 0;
+  run++; busy = false; queued = 0; aiming = ''; gained = 0;
+  if (state && state.status !== 'home') refund(dirs.slice(at === save.at ? moves.length : 0));
   if (at !== 'daily' && !LEVELS.some(l => l.id === at)) at = 'bedroom-1';
   if (at === 'daily') {
     const now = new Date();
@@ -57,7 +77,7 @@ function open(at, moves = []) {
   save.at = at;
   level = parse(puzzle.rows);
   history = [level.start]; dirs = [];
-  for (const d of moves) { history.push(tilt(level, history.at(-1), d)); dirs.push(d); }
+  for (const d of moves) { history.push(play(level, history.at(-1), d)); dirs.push(d); }
   state = history.at(-1);
   angle = state.turn * 90; $('stage').classList.remove('shake');
   remember(); build(); refresh();
@@ -72,16 +92,12 @@ const basketLook = () => BASKETS.find(b => b.id === save.basket) ?? BASKETS[0];
 
 // Lone and paired wall cells become furniture. Bigger clumps stay as walls.
 function furnish() {
-  const { n, walls } = level, seen = new Set(), solid = new Set(), cloth = LOOK[puzzle.room.id].cloth;
+  const n = level.n, solid = new Set(), cloth = LOOK[puzzle.room.id].cloth;
   let art = '';
-  for (const i of walls) {
-    if (seen.has(i)) continue;
-    const group = [i]; seen.add(i);
-    for (const g of group) for (const j of [g % n ? g - 1 : -1, g % n < n - 1 ? g + 1 : -1, g - n, g + n])
-      if (walls.has(j) && !seen.has(j)) { seen.add(j); group.push(j); }
+  for (const group of groups(now())) {
     if (group.length > 2) { group.forEach(g => solid.add(g)); continue; }
-    const at = Math.min(...group);
-    const set = FURNITURE[group.length === 1 ? 'single' : Math.abs(group[0] - group[1]) === 1 ? 'wide' : 'tall'];
+    const at = group[0];
+    const set = FURNITURE[group.length === 1 ? 'single' : group[1] - at === 1 ? 'wide' : 'tall'];
     art += `<g transform="translate(${at % n * 100} ${Math.floor(at / n) * 100})">${set[(at * 7 + n) % set.length](cloth)}</g>`;
   }
   return { solid, art };
@@ -105,25 +121,27 @@ function build() {
     bedroom: stripes, kitchen: tiles, sunroom: tiles,
     library: '<path d="M50 0L100 50L50 100L0 50Z" stroke-width="5" fill="none"/>',
     lounge: '<path d="M50 38V62M38 50H62M0-12V12M100-12V12M0 88V112M100 88V112" stroke-width="9" stroke-linecap="round"/>',
+    garage: '<path d="M0 0H100M0 50H100" stroke-width="8"/>', castle: tiles,
+    garden: '<path d="M18 40V22M30 40L36 26M68 88V70M80 88L86 74" stroke-width="7" stroke-linecap="round"/>',
     attic: '<path d="M0 0H100M0 50H100M30 0V50M80 50V100" stroke-width="5"/>',
   }[puzzle.room.id];
   $('room').setAttribute('viewBox', `${-half} ${-half} ${half * 2} ${half * 2}`);
   $('room').innerHTML = `<defs><pattern id="paper" width="100" height="100" patternUnits="userSpaceOnUse"><g stroke="${c.mark}">${pattern}</g></pattern></defs>
-    <g id="spin"><g transform="translate(${-S / 2} ${-S / 2})">
+    <g id="spin"><g id="cells" transform="translate(${-S / 2} ${-S / 2})">
       <rect x="-34" y="-34" width="${S + 68}" height="${S + 68}" rx="46" fill="${c.edge}"/>
       <rect x="-26" y="-26" width="${S + 52}" height="${S + 52}" rx="38" fill="${c.frame}"/>
       <rect width="${S}" height="${S}" rx="22" fill="${c.paper}"/><rect width="${S}" height="${S}" rx="22" fill="url(#paper)"/>
       ${level.holes.map(i => { const [x, y] = xy(i); return `<g transform="translate(${x} ${y})">${holeArt}</g>`; }).join('')}
       <g fill="${c.frame}">${blocks}</g>${art}
       <g data-at="${level.basket}" class="up">${basketBack(basketLook())}</g>
-      ${[...level.clocks].map(i => `<g data-at="${i}" class="up">${clockArt}</g>`).join('')}
+      ${[...now().clocks].map(i => `<g data-at="${i}" class="up">${clockArt}</g>`).join('')}
       ${level.items.map((i, m) => `<g data-at="${i}" data-item="${m}" class="up"><g class="bob">${itemArt(ITEMS[level.kinds[m]])}</g></g>`).join('')}
       ${state.yarn.map(() => `<g class="yarn">${yarnArt}</g>`).join('')}
       ${state.bird < 0 ? '' : `<g id="bird">${birdArt}</g>`}
       ${state.dog < 0 ? '' : `<g id="dog"><g id="dog-face">${dogArt}</g></g>`}
       <g id="cat"></g>
       <g data-at="${level.basket}" class="up">${basketFront(basketLook())}<g id="lid">${lidArt(basketLook())}</g></g>
-      <g id="zzz"></g><g id="burst"></g>
+      <g id="zzz"></g><g id="burst"></g><g id="aim"></g>
     </g></g>`;
   drawCat(); place(state); showItems(state.got);
 }
@@ -156,17 +174,19 @@ function showItems(got) {
   $('lid').style.display = got.length === level.items.length ? 'none' : '';
   $('tray').hidden = !level.items.length;
   $('tray').setAttribute('aria-label', `Collected ${got.length} of ${level.items.length}`);
-  $('tray').innerHTML = [...'SKM'].filter(k => level.kinds.includes(k)).map(k =>
-    `<svg class="${got.includes(level.kinds.indexOf(k)) ? 'on' : ''}" viewBox="-46 -19 92 92" aria-hidden="true">${ITEMS[k].icon}</svg>`).join('');
+  $('tray').innerHTML = [...'SKM'].map(k => {
+    const all = level.kinds.filter(x => x === k).length, have = got.filter(g => level.kinds[g] === k).length;
+    return all && `<span class="${have === all ? 'on' : ''}"><svg viewBox="-46 -19 92 92" aria-hidden="true">${ITEMS[k].icon}</svg>${all > 1 ? `<b>${have}/${all}</b>` : ''}</span>`;
+  }).filter(Boolean).join('');
 }
 
-function burst(i, colour, count) {
+function burst(i, colour, count, text = '') {
   if (calm.matches) return;
   const [x, y] = xy(i);
   $('burst').innerHTML = `<g transform="translate(${x} ${y}) rotate(${-angle})" fill="${colour}">${Array.from({ length: count }, (_, k) => {
     const a = k / count * 2 * Math.PI, far = 80 + k % 3 * 30;
     return `<g class="fly" style="--x:${Math.cos(a) * far}px;--y:${Math.sin(a) * far - 30}px">${heartArt}</g>`;
-  }).join('')}</g>`;
+  }).join('')}${text && `<text class="rise" text-anchor="middle">${text}</text>`}</g>`;
 }
 
 const animate = (ms, step) => new Promise(done => {
@@ -184,15 +204,20 @@ const animate = (ms, step) => new Promise(done => {
 async function turn(dir) {
   if (state.status !== 'play') return;
   if (busy) { queued = dir; return; }
-  busy = true;
+  busy = true; aim('');
   const mine = run, before = state, from = angle;
-  state = tilt(level, before, dir);
+  state = play(level, before, dir);
   history.push(state); dirs.push(dir); remember();
   $('left').classList.remove('nudge'); $('right').classList.remove('nudge');
 
   await animate(280, t => { angle = from + dir * 90 * (t * t * (3 - 2 * t)); place(before); });
   if (mine !== run) return;
+  await playOut(before, mine);
+}
 
+// Shows everything that moved after a tilt or a helper, then settles the result.
+async function playOut(before, mine) {
+  const plus = save.at === 'daily' || save.paid[save.at] ? '' : '+10'; // points only count once per level
   let thud = false, held = before.got;
   for (const frame of state.frames) {
     // Each thing follows its legs. A second leg starts elsewhere: that is the cat going through a hole.
@@ -219,8 +244,8 @@ async function turn(dir) {
         const [x, y] = xy(level.items[m]);
         if (held.includes(m) || Math.hypot(now.cat[0] - x, now.cat[1] - y) >= 45) continue;
         held = [...held, m]; showItems(held);
-        if (held.length === level.items.length) { burst(level.basket, '#f4c542', 8); tune([784, 988, 1319], .09); } // lid comes off
-        else { burst(level.items[m], ITEMS[level.kinds[m]].balloon, 6); tune([1300, 1700], .06); }
+        if (held.length === level.items.length) { burst(level.basket, '#f4c542', 8, plus); tune([784, 988, 1319], .09); } // lid comes off
+        else { burst(level.items[m], ITEMS[level.kinds[m]].balloon, 6, plus); tune([1300, 1700], .06); }
       }
     });
     if (mine !== run) return;
@@ -239,13 +264,75 @@ async function turn(dir) {
 }
 
 function win() {
-  const moves = dirs.length;
+  const moves = tilts();
   if (save.at === 'daily') {
     if (save.lastDaily !== puzzle.date) {
       save.streak = streak() + 1; save.lastDaily = puzzle.date; save.dailyMoves = moves;
+      gained = 60 + 10 * Math.min(save.streak, 7);
     } else save.dailyMoves = Math.min(save.dailyMoves, moves);
-  } else save.best[save.at] = Math.min(save.best[save.at] ?? Infinity, moves);
+  } else {
+    save.best[save.at] = Math.min(save.best[save.at] ?? Infinity, moves);
+    const total = worth(puzzle, save.best[save.at]), had = save.paid[save.at] ?? 0;
+    gained = Math.max(0, total - had); // replaying pays only for extra stars
+    save.paid[save.at] = Math.max(total, had);
+  }
+  save.points += gained;
   keep();
+}
+
+// ---- Helpers: darts, clears and hints ----
+function aim(tool) {
+  aiming = tool;
+  const list = tool ? targets(level, state, tool) : [];
+  $('aim').innerHTML = list.map((t, i) => {
+    const at = t.cells.map(xy), x = Math.min(...at.map(p => p[0])) - 47, y = Math.min(...at.map(p => p[1])) - 47;
+    const w = Math.max(...at.map(p => p[0])) - x + 47, h = Math.max(...at.map(p => p[1])) - y + 47;
+    return `<rect class="target" data-i="${i}" tabindex="0" role="button" aria-label="${t.name}" x="${x}" y="${y}" width="${w}" height="${h}" rx="24"/>`;
+  }).join('');
+  for (const k of ['dart', 'clear']) $(k).setAttribute('aria-pressed', aiming === k);
+  if (tool) $('tip').textContent = !list.length ? 'Nothing here to use that on.' : tool === 'dart' ? 'Tap a balloon to pop it.' : 'Tap something to clear it out of the way.';
+}
+
+function pickHelper(tool) {
+  if (busy || state.status !== 'play') return;
+  if (aiming === tool) { aim(''); refresh(); } else if (!save[tool]) showShop(tool); else aim(tool);
+}
+
+async function useHelper(target) {
+  const tool = aiming, mine = run, before = state, [cx, cy] = xy(target.cells.at(-1));
+  busy = true; aim('');
+  state = play(level, before, target.use);
+  save[tool]--; history.push(state); dirs.push(target.use); remember(); refresh();
+  if (tool === 'dart') {
+    // Fly in from below the screen's edge of the room, whichever way up it is.
+    const a = -angle * Math.PI / 180, far = level.n * 100, sx = cx - Math.sin(a) * far, sy = cy + Math.cos(a) * far;
+    const heading = Math.atan2(cy - sy, cx - sx) * 180 / Math.PI;
+    tune([900, 500], .05);
+    await animate(260, t => { $('aim').innerHTML = `<g transform="translate(${sx + (cx - sx) * t} ${sy + (cy - sy) * t}) rotate(${heading}) scale(1.5)">${dartArt}</g>`; });
+    if (mine !== run) return;
+  } else tune([400, 300, 200], .05);
+  const shown = state; // draw the room without the cleared thing, but with everything else where it was
+  state = { ...before, gone: shown.gone, yarn: target.use.startsWith('clear yarn') ? before.yarn.filter((_, k) => k !== +target.use.split(' ')[2]) : before.yarn,
+    dog: target.use === 'clear dog' ? -1 : before.dog, bird: target.use === 'clear bird' ? -1 : before.bird };
+  build(); state = shown;
+  if (tool === 'dart') {
+    showItems(state.got);
+    const last = state.got.length === level.items.length;
+    burst(last ? level.basket : target.cells[0], last ? '#f4c542' : ITEMS[level.kinds[state.got.at(-1)]].balloon, 8); tune(last ? [784, 988, 1319] : [1300, 1700], .08);
+  } else target.cells.forEach(i => burst(i, '#ffffff', 10));
+  await playOut({ ...before, got: state.got }, mine);
+}
+
+function hint() {
+  if (busy || state.status !== 'play') return;
+  const path = solve(level, state), spot = JSON.stringify([save.at, dirs]);
+  if (!path) { $('tip').textContent = 'No way through from here. Undo a tilt or two, or clear something.'; return; }
+  if (hinted !== spot) { // asking again in the same spot is free, and so is being told you're stuck
+    if (!save.hint) return showShop('hint');
+    save.hint--; hinted = spot; keep(); refresh();
+  }
+  $('tip').textContent = `Tilt ${path[0] > 0 ? 'right' : 'left'} next. ${count(path.length)} to go.`;
+  $('left').classList.toggle('nudge', path[0] < 0); $('right').classList.toggle('nudge', path[0] > 0);
 }
 
 // ---- Sound ----
@@ -270,7 +357,7 @@ const starRow = n => `<svg class="stars" viewBox="0 0 66 22" role="img" aria-lab
   `<path class="${i < n ? 'on' : ''}" transform="translate(${i * 22})" d="M11 1l3 6.6 7 .8-5.2 4.9 1.4 7.1L11 16.9 4.8 20.4l1.4-7.1L1 8.4l7-.8Z"/>`).join('')}</svg>`;
 
 function goal() {
-  const left = [...'SKM'].filter(k => level.kinds.includes(k) && !state.got.includes(level.kinds.indexOf(k))).map(k => ITEMS[k].name);
+  const left = [...'SKM'].filter(k => level.kinds.some((x, i) => x === k && !state.got.includes(i))).map(k => ITEMS[k].name);
   if (!left.length) return level.items.length ? 'The basket is open. Take the cat home!' : 'Get the cat to its basket.';
   return `Collect the ${left.join(', ').replace(/, (\w+)$/, ' and $1')} to open the basket.`;
 }
@@ -285,8 +372,8 @@ function dogNear() {
 function refresh() {
   const { status } = state, home = status === 'home', isDaily = save.at === 'daily';
   $('title').textContent = puzzle.name;
-  $('sub').textContent = `${count(dirs.length)}, best possible ${puzzle.best}` + (isDaily ? `. Streak: ${streak()}` : '');
-  if (home) $('tip').innerHTML = `<span>${starRow(stars(dirs.length, puzzle.best))} Fast asleep in ${count(dirs.length)}</span>`;
+  $('sub').textContent = `${count(tilts())}, best possible ${puzzle.best}` + (isDaily ? `. Streak: ${streak()}` : '');
+  if (home) $('tip').innerHTML = `<span>${starRow(stars(tilts(), puzzle.best))} Asleep in ${count(tilts())}${gained ? `. +${gained} points` : ''}</span>`;
   else $('tip').textContent = status === 'awake' ? (state.woke === 'dog' ? 'The dog got the cat! Take back that tilt and try something else.' : 'The alarm went off! Take back that tilt and try something else.')
     : dogNear() ? 'Careful, the dog is close!'
     : !dirs.length && isDaily ? 'One new puzzle a day, the same for everyone.' : !dirs.length && TIPS[save.at] ? TIPS[save.at] : goal();
@@ -295,20 +382,14 @@ function refresh() {
   $('share').hidden = !isDaily; $('share').textContent = 'Copy result';
   $('next').textContent = isDaily ? 'Back to levels' : last ? 'See all levels' : 'Next level';
   $('undo').disabled = $('restart').disabled = !dirs.length;
-  $('left').disabled = $('right').disabled = $('hint').disabled = status !== 'play';
-  $('sound').textContent = save.sound ? 'Sound on' : 'Sound off';
+  $('left').disabled = $('right').disabled = status !== 'play';
+  for (const k of ['dart', 'clear', 'hint']) $(k).innerHTML = `${HELPERS[k].icon}<span>${HELPERS[k].name} ${save[k]}</span>`;
+  $('open-shop').innerHTML = `${COIN}${save.points}`; $('open-shop').setAttribute('aria-label', `Shop. You have ${save.points} points`);
+  $('sound').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18v12h8l11 9V9L16 18Z" fill="currentColor"/><path d="${save.sound ? 'M33 17q6 7 0 14M38 11q11 13 0 26' : 'M33 18l11 12M44 18L33 30'}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
   $('sound').setAttribute('aria-pressed', save.sound);
 }
 
 function undo() { if (dirs.length) open(save.at, dirs.slice(0, -1)); }
-
-function hint() {
-  if (busy || state.status !== 'play') return;
-  const path = solve(level, state);
-  if (!path) { $('tip').textContent = 'The cat is stuck here. Undo a tilt or two.'; return; }
-  $('tip').textContent = `Tilt ${path[0] > 0 ? 'right' : 'left'} next. ${count(path.length)} to go.`;
-  $('left').classList.toggle('nudge', path[0] < 0); $('right').classList.toggle('nudge', path[0] > 0);
-}
 
 const LAST = LEVELS.findLast(l => !l.room.classic).id;
 // Levels open a few ahead of the ones solved, and each room's first is always open, so one hard level never blocks the game.
@@ -331,11 +412,33 @@ function showCats() {
   if (!$('cats').open) $('cats').showModal();
 }
 
+function showShop(short = '') {
+  const gives = o => Object.entries(o.gives).map(([k, n]) => `${n} ${HELPERS[k].plural}`).join(', ');
+  $('shop-note').textContent = short ? `You're out of ${HELPERS[short].plural}. Swap points for more, or pick a pack.` : 'Earn points by collecting things and finishing levels. More stars, more points.';
+  $('shop-list').innerHTML = `<p class="purse">${COIN}<b>${save.points}</b> points</p>` + Object.entries(HELPERS).map(([k, h]) =>
+    `<div class="ware">${h.icon}<div><b>${h.name}</b> (you have ${save[k]})<br><small>${h.about}</small></div><button data-buy="${k}" ${save.points < h.price ? 'disabled' : ''} aria-label="Buy one ${h.name} for ${h.price} points">${COIN}${h.price}</button></div>`).join('') +
+    '<h3>Packs</h3>' + OFFERS.map(o => `<div class="ware pack">${HELPERS[Object.keys(o.gives)[0]].icon}<div><b>${o.name}</b><br><small>${gives(o)}</small></div><button data-offer="${o.id}" aria-label="Get ${o.name}, ${o.price}">${o.price}</button></div>`).join('');
+  if (!$('shop').open) $('shop').showModal();
+}
+
 $('left').onclick = () => turn(-1);
 $('right').onclick = () => turn(1);
 $('undo').onclick = $('back').onclick = undo;
 $('restart').onclick = $('again').onclick = $('over').onclick = () => open(save.at);
 $('hint').onclick = hint;
+$('dart').onclick = () => pickHelper('dart');
+$('clear').onclick = () => pickHelper('clear');
+$('open-shop').onclick = () => showShop();
+$('shop-list').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const { buy, offer } = b.dataset;
+  if (buy) { if (save.points < HELPERS[buy].price) return; save.points -= HELPERS[buy].price; save[buy]++; }
+  else for (const [k, n] of Object.entries(OFFERS.find(o => o.id === offer).gives)) save[k] += n; // payment goes here
+  keep(); refresh(); tune([784, 1047], .08); showShop();
+  $('shop-note').textContent = 'Added to your bag.';
+  $('shop-list').querySelector(buy ? `[data-buy=${buy}]` : `[data-offer=${offer}]`).focus();
+};
 $('open-levels').onclick = showLevels;
 $('open-daily').onclick = () => open('daily');
 $('open-cats').onclick = showCats;
@@ -345,7 +448,7 @@ $('next').onclick = () => {
   if (save.at === 'daily' || save.at === LAST || !next) showLevels(); else open(next.id);
 };
 $('share').onclick = async () => {
-  const text = `Sleepy cat daily, ${new Date().toLocaleDateString()}: asleep in ${count(dirs.length)} (best possible ${puzzle.best}). Streak: ${streak()}`;
+  const text = `Sleepy cat daily, ${new Date().toLocaleDateString()}: asleep in ${count(tilts())} (best possible ${puzzle.best}). Streak: ${streak()}`;
   try { await navigator.clipboard.writeText(text); $('share').textContent = 'Copied'; } catch { $('tip').textContent = text; }
 };
 $('level-list').onclick = e => { const b = e.target.closest('button'); if (b) { $('levels').close(); open(b.dataset.level); } };
@@ -356,9 +459,23 @@ $('cat-list').onclick = e => {
   open(save.at, dirs); showCats();
   $('cat-list').querySelector(b.dataset.cat ? `[data-cat=${save.cat}]` : `[data-basket=${save.basket}]`).focus();
 };
+$('stage').addEventListener('keydown', e => {
+  const t = e.target.closest?.('.target');
+  if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); useHelper(targets(level, state, aiming)[+t.dataset.i]); }
+});
+// The nearest thing to the finger, so small rooms on small phones are still easy to hit.
+function tapTarget(e) {
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('cells').getScreenCTM().inverse());
+  let best = null, near = 110;
+  for (const t of targets(level, state, aiming)) for (const c of t.cells) {
+    const [x, y] = xy(c), d = Math.hypot(p.x - x, p.y - y);
+    if (d < near) { near = d; best = t; }
+  }
+  if (best) useHelper(best);
+}
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
-  const act = { ArrowLeft: () => turn(-1), ArrowRight: () => turn(1), z: undo, r: () => open(save.at) }[e.key];
+  const act = { ArrowLeft: () => turn(-1), ArrowRight: () => turn(1), Escape: () => { aim(''); refresh(); }, z: undo, r: () => open(save.at) }[e.key];
   if (act && !e.ctrlKey && !e.metaKey) { e.preventDefault(); act(); }
 });
 let startX = null;
@@ -366,9 +483,11 @@ $('stage').onpointerdown = e => { startX = e.clientX; $('stage').setPointerCaptu
 $('stage').onpointerup = e => {
   const d = e.clientX - startX;
   if (startX !== null && Math.abs(d) > 30) turn(Math.sign(d));
+  else if (startX !== null && aiming && !busy) tapTarget(e);
   startX = null;
 };
 $('stage').onpointercancel = () => { startX = null; };
 
 const stale = save.at === 'daily' && save.movesDay !== day();
+if (stale) refund(save.moves);
 open(save.at, stale ? [] : save.moves);

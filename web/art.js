@@ -87,3 +87,19 @@ export const FURNITURE = {
     () => `${legs([16, 84]).replaceAll('80V97', '180V197')}<rect x="3" y="3" width="94" height="186" rx="10" fill="#9a6236"/><rect x="3" y="3" width="94" height="14" rx="7" fill="#bd8250"/><path d="M11 24H47V180H11ZM53 24H89V180H53Z" fill="#b57643"/><path d="M41 92V112M59 92V112" stroke="#f4c542" stroke-width="6" stroke-linecap="round"/>`,
   ],
 };
+
+const icon = body => `<svg viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
+export const COIN = icon('<circle cx="24" cy="24" r="20" fill="#f4b02a"/><circle cx="24" cy="24" r="15" fill="#ffd25e"/><path d="M24 34c-5 0-8-3-6-6 1-2 3-5 6-5s5 3 6 5c2 3-1 6-6 6Z" fill="#c47a12"/><circle cx="16" cy="21" r="3" fill="#c47a12"/><circle cx="21" cy="16" r="3" fill="#c47a12"/><circle cx="27" cy="16" r="3" fill="#c47a12"/><circle cx="32" cy="21" r="3" fill="#c47a12"/>');
+export const dartArt = '<path d="M-22 0H8" stroke="#8d9aa3" stroke-width="5"/><path d="M8-5L30 0L8 5Z" fill="#dfe7ea"/><path d="M-40-14L-20-3V3L-40 14L-33 0Z" fill="#ff7a5c"/>';
+// The three helpers: price is in points.
+export const HELPERS = {
+  dart: { name: 'Dart', plural: 'darts', price: 60, about: 'Pop a balloon from anywhere to collect what it holds.', icon: icon(`<g transform="translate(26 24) rotate(-45) scale(.62)">${dartArt}</g>`) },
+  clear: { name: 'Clear', plural: 'clears', price: 90, about: 'Take away furniture, a clock, yarn, the bird or the dog.', icon: icon('<path d="M40 6L25 25" stroke="#c98f56" stroke-width="5" stroke-linecap="round"/><path d="M17 21L29 31L18 45C12 42 6 37 4 32Z" fill="#f4c542"/><path d="M17 21L29 31" stroke="#d8344a" stroke-width="5"/><path d="M12 34L18 39M9 29" stroke="#c47a12" stroke-width="3"/>') },
+  hint: { name: 'Hint', plural: 'hints', price: 30, about: 'Shows the best next tilt from where you are.', icon: icon('<path d="M24 4C14 4 8 11 8 19C8 27 16 29 17 35H31C32 29 40 27 40 19C40 11 34 4 24 4Z" fill="#ffe27a"/><path d="M17 38H31M20 43H28" stroke="#dfe7ea" stroke-width="4" stroke-linecap="round"/>') },
+};
+// Paid offers. Prices are suggestions until payments are connected; the test version gives them away.
+export const OFFERS = [
+  { id: 'darts', name: 'Quiver', price: '£0.99', gives: { dart: 10 } },
+  { id: 'helpers', name: 'Helping paw', price: '£1.99', gives: { dart: 8, clear: 5, hint: 10 } },
+  { id: 'big', name: 'Nine lives', price: '£4.99', gives: { dart: 30, clear: 20, hint: 40 } },
+];

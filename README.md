@@ -2,8 +2,8 @@
 
 A puzzle game: tilt the room so the sleeping cat collects a fish, milk and a mouse, which
 opens its basket, then slides in without being woken by
-an alarm clock or the dog that chases it. Holes link opposite sides, the bird flies up and can hold the cat.
-60 levels in six rooms, the 24 original "classic" levels, plus a daily puzzle that is the same for everyone.
+an alarm clock or the dog that chases it. Points from finished levels buy darts, clears and hints. Holes link opposite sides, the bird flies up and can hold the cat.
+90 levels in nine rooms that grow from 4x4 to 10x10, the 24 original "classic" levels, plus a daily puzzle that is the same for everyone.
 
 ## Run it
 
@@ -23,7 +23,7 @@ There is nothing to install or build; `web/` is plain HTML, CSS and JavaScript.
 
 ## Not done yet
 
-- Payments: items marked "Extra" are labelled only, and free to use.
+- Payments: "Extra" cats and baskets and the shop's packs are free to use. Pack prices in `web/art.js` are suggestions.
 - App store builds: `web/` still needs wrapping as an Android and iPhone app.
 - Progress and streaks are saved on the one device only.
 - The font loads from Google Fonts, so it needs bundling for offline play.

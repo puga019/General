@@ -12,10 +12,12 @@ h2 { font-size: 26px; font-weight: 800 }
 h3 { font-size: 18px; margin: 18px 0 8px }
 nav { display: flex; gap: 6px }
 #tray { display: flex; gap: 6px }
-#tray svg { width: 44px; height: 44px; border-radius: 50%; background: var(--deep) }
+#tray span { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--deep) }
+#tray svg { width: 100%; height: 100%; display: block }
+#tray b { position: absolute; right: -4px; bottom: -6px; font-size: 13px; line-height: 1; padding: 3px 5px; border-radius: 9px; background: var(--plum); color: var(--cream) }
 #tray svg > * { opacity: .45 }
 #tray .on { background: var(--cream) }
-#tray .on > * { opacity: 1 }
+#tray .on svg > * { opacity: 1 }
 button { font: inherit; font-weight: 700; color: var(--cream); background: var(--deep); border: 0; border-radius: 14px; min-height: 44px; padding: 6px 13px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 button:hover { background: #17545b }
 button:active { transform: translateY(2px) }
@@ -28,9 +30,29 @@ footer { display: grid; gap: 10px }
 #tip { text-align: center; font-size: 17px; min-height: 48px; display: grid; place-items: center; background: var(--deep); border-radius: 14px; padding: 6px 14px }
 #play { display: flex; justify-content: space-between; align-items: center; gap: 8px }
 #play > div, .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px }
-#play button:not(.big), .row button:not(.go) { padding-inline: 11px; background: #24717a }
-#play button:not(.big):hover, .row button:not(.go):hover { background: #2d838d }
+#play button:not(.big, .tool), .row button:not(.go) { padding-inline: 11px; background: #24717a }
+#play button:not(.big, .tool):hover, .row button:not(.go):hover { background: #2d838d }
 .row { min-height: 76px; align-items: center }
+#tools { display: flex; gap: 6px }
+.tool { width: 52px; height: 56px; padding: 3px 0; border-radius: 12px; background: #24717a; font-size: 13px; line-height: 1.2 }
+.tool:hover { background: #2d838d }
+.tool svg { width: 28px; height: 28px; display: block; margin: 0 auto 1px }
+.tool span { white-space: nowrap }
+.tool[aria-pressed=true] { background: var(--cream); color: var(--plum) }
+.target { fill: #fff3; stroke: #fff; stroke-width: 7; stroke-dasharray: 16 11; cursor: pointer; animation: pulse .7s ease-in-out infinite alternate }
+.target:focus-visible { outline: none; stroke: var(--coral); stroke-width: 12 }
+@keyframes pulse { to { opacity: .45 } }
+.rise { font: 800 54px Grandstander, sans-serif; fill: #fff; stroke: var(--plum); stroke-width: 9px; paint-order: stroke; animation: rise 1s ease-out both }
+@keyframes rise { from { transform: none } to { transform: translateY(-90px); opacity: 0 } }
+#open-shop, .ware button, .purse { display: flex; align-items: center; justify-content: center; gap: 5px }
+#open-shop svg, .ware button svg { width: 22px; height: 22px; flex: none }
+#sound { width: 44px; padding: 9px; flex: none } #sound svg { width: 26px; height: 26px; display: block }
+.purse { justify-content: flex-start; font-size: 18px; margin: 12px 0 } .purse svg { width: 32px } .purse b { font-size: 28px; line-height: 1 }
+.ware { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: #f8e5c0; border-radius: 16px; padding: 10px; margin-top: 8px }
+.ware > svg { width: 48px; height: 48px; padding: 7px; border-radius: 12px; background: #24717a }
+.ware small { font-size: 14px }
+.ware button { min-width: 78px }
+.pack { background: #ffd3c4 } .pack button { background: var(--coral) } .pack button:hover { background: #ff937a }
 .big { width: 76px; height: 76px; flex: none; border-radius: 50%; padding: 14px }
 .big, .go { background: var(--coral); color: var(--plum) }
 .big:hover, .go:hover { background: #ff937a }
@@ -63,5 +85,5 @@ dialog > p { margin-top: 16px; font-size: 15px }
 .wing { animation: flap .22s ease-in-out infinite alternate; transform-origin: 0 0 }
 @keyframes flap { from { transform: none } to { transform: scaleY(-.7) } }
 @media (max-height: 560px) { #tip { min-height: 36px; font-size: 15px } .big { width: 58px; height: 58px } h1 { font-size: 24px } .row { min-height: 58px } }
-@media (max-width: 480px) { h1 { font-size: 26px } header > div:first-child { flex: 1 1 150px } #tray { gap: 4px } #tray svg { width: 38px; height: 38px } nav { width: 100% } nav button { flex: 1 auto; padding-inline: 8px; font-size: 15px } }
-@media (prefers-reduced-motion: reduce) { .zzz text, .shake, .fly, .bob, .wing { animation: none } }
+@media (max-width: 480px) { h1 { font-size: 26px } header > div:first-child { flex: 1 1 150px } #tray { gap: 4px } #tray span { width: 38px; height: 38px } nav { width: 100% } nav button { flex: 1 auto; padding-inline: 7px; font-size: 15px } }
+@media (prefers-reduced-motion: reduce) { .zzz text, .shake, .fly, .bob, .wing, .target { animation: none } .rise { display: none } }

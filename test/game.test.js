@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, tilt, solve, daily, stars, seeded } from '../web/logic.js';
+import { parse, tilt, play, targets, solve, daily, stars, seeded } from '../web/logic.js';
 import { ROOMS } from '../web/levels.js';
 import { CLASSICS } from '../web/classics.js';
 
@@ -50,9 +50,31 @@ for (const [name, rooms] of [['new', ROOMS], ['classic', CLASSICS]]) {
     }
   });
 }
+test('dart collects from afar, and can open a basket the cat is sitting on', () => {
+  const l = parse(['M..', 'C..', 'B..']);
+  assert.equal(play(l, l.start, 'dart 0').status, 'home');
+  assert.equal(play(l, l.start, 'dart 7'), l.start); // nothing there
+});
+test('clearing furniture removes the whole piece and lets things fall', () => {
+  const l = parse(['C...', '##..', '...B', '....']);
+  const s = play(l, l.start, 'clear cell 4');
+  assert.deepEqual([s.cat, s.gone], [12, [4, 5]]);
+  assert.deepEqual(targets(l, s, 'clear'), []);
+  assert.equal(solve(l, s).reduce((a, d) => play(l, a, d), s).status, 'home');
+});
+test('clearing the dog, bird, yarn and clock', () => {
+  const l = parse(['F...', '....', '....', 'CDYA']);
+  const s = ['clear dog', 'clear bird', 'clear yarn 0', 'clear cell 15'].reduce((a, m) => play(l, a, m), l.start);
+  assert.deepEqual([s.dog, s.bird, s.yarn, tilt(l, s, 1).cat], [-1, -1, [], 15]);
+});
+test('rooms and collections keep growing', () => {
+  const size = ROOMS.map(r => r.levels.at(-1).rows.length), items = ROOMS.map(r => r.levels.at(-1).rows.join('').match(/[SKM]/g).length);
+  for (const list of [size, items]) assert.deepEqual(list, [...list].sort((a, b) => a - b));
+  assert.deepEqual([size.at(-1), items.at(-1)], [10, 6]);
+});
 test('new levels ask for one item, then two, then three', () => {
   const counts = ROOMS.flatMap(r => r.levels.map(l => new Set(l.rows.join('').match(/[SKM]/g)).size));
-  assert.deepEqual(counts, [1, 2, ...Array(58).fill(3)]);
+  assert.deepEqual(counts, [1, 2, ...Array(88).fill(3)]);
 });
 test('no two things ever share a cell, and tilts always settle', () => {
   const rng = seeded(1);
